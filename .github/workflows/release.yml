@@ -63,7 +63,15 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+          if npm view "verdicspec@${VERSION}" version >/dev/null 2>&1; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "Version ${VERSION} is already on npm; will sync git tag/release only if needed."
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish package
+        if: steps.version.outputs.already_published != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish
@@ -74,11 +82,26 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          git commit -m "chore(release): v${VERSION}"
-          git tag --annotate "v${VERSION}" --message "Release v${VERSION}"
-          git push origin HEAD:main
-          git push origin "v${VERSION}"
+
+          if git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+            echo "Tag v${VERSION} already exists locally/remotely; skipping tag creation."
+            HAS_TAG=true
+          else
+            HAS_TAG=false
+          fi
+
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No version file changes to commit."
+          else
+            git add package.json package-lock.json
+            git commit -m "chore(release): v${VERSION}"
+            git push origin HEAD:main
+          fi
+
+          if [ "$HAS_TAG" != "true" ]; then
+            git tag --annotate "v${VERSION}" --message "Release v${VERSION}"
+            git push origin "v${VERSION}"
+          fi
 
       - name: Create GitHub Release
         env:
@@ -87,6 +110,11 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           TAG="v${VERSION}"
+          if gh api "repos/${GH_REPOSITORY}/releases/tags/${TAG}" > /dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping."
+            exit 0
+          fi
+
           for attempt in 1 2 3 4 5 6; do
             if gh api "repos/${GH_REPOSITORY}/git/ref/tags/${TAG}" > /dev/null 2>&1; then
               break
