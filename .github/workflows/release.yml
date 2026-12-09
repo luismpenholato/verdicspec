@@ -55,11 +55,10 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Increment patch version
+      - name: Read package version
         id: version
         shell: bash
         run: |
-          npm version patch --no-git-tag-version
           VERSION="$(node -p "require('./package.json').version")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -76,13 +75,10 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish
 
-      - name: Create release commit and tag
+      - name: Create release tag
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          git config user.name "Luis Penholato"
-          git config user.email "lpenholato@custec.com.br"
-
           if git rev-parse "v${VERSION}" >/dev/null 2>&1; then
             echo "Tag v${VERSION} already exists locally/remotely; skipping tag creation."
             HAS_TAG=true
@@ -90,16 +86,8 @@ jobs:
             HAS_TAG=false
           fi
 
-          if git diff --quiet -- package.json package-lock.json; then
-            echo "No version file changes to commit."
-          else
-            git add package.json package-lock.json
-            git commit -m "chore(release): v${VERSION}"
-            git push origin HEAD:main
-          fi
-
           if [ "$HAS_TAG" != "true" ]; then
-            git tag --annotate "v${VERSION}" --message "Release v${VERSION}"
+            git tag --annotate "v${VERSION}" --message "Release v${VERSION}" "${GITHUB_SHA}"
             git push origin "v${VERSION}"
           fi
 
