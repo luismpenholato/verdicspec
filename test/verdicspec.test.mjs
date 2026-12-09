@@ -14,7 +14,7 @@ function run(...args) {
 }
 
 test('validate checks the packaged skills', () => {
-  assert.match(run('validate'), /Validation passed: 22 skills, 14 agents\./);
+  assert.match(run('validate'), /Validation passed: 23 skills, 14 agents\./);
 });
 
 test('init installs the method and native adapters', () => {
