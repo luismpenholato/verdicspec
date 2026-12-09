@@ -12,6 +12,36 @@ Each phase has an output and a gate. The agent may move forward only when the ga
 
 Choose the lowest level that honestly covers the risk. Increase the level when ambiguity, blast radius, security impact, data migration, or operational consequence increases. Never reduce the level only to avoid creating required evidence.
 
+## Context envelope
+
+Every run should begin with the smallest useful context:
+
+1. The user's requested outcome and constraints.
+2. Repository instructions and the current branch/diff.
+3. The smallest set of files and skills needed for the selected mode.
+4. Relevant test, build, runtime, or production evidence.
+
+Do not preload every skill or copy full logs into the prompt. Read supporting references only when the current decision requires them. Keep a short evidence summary with command, result, and implication.
+
+## Effort routing
+
+Choose effort using the highest applicable signal:
+
+| Signal | Increase effort when |
+|---|---|
+| Ambiguity | Requirements, behavior, or ownership are unclear |
+| Blast radius | The change crosses modules, services, consumers, or environments |
+| Data risk | It changes persistence, migrations, secrets, permissions, or PII |
+| Operational risk | It affects production, deployment, availability, cost, or rollback |
+| Verification difficulty | A local test cannot provide convincing evidence |
+| Review value | An independent reviewer could catch a meaningful failure |
+
+Use the lowest level that covers the highest signal. A high level adds evidence and gates; it does not require loading unrelated skills.
+
+## Model and tool routing
+
+The method is provider-agnostic. A host agent may use a cheaper model for discovery, summarization, and focused edits, then reserve a stronger model or independent reviewer for architecture, security, cross-cutting changes, and final challenge. Tool calls should follow the same rule: use local read-only inspection first, remote documentation only when versioned knowledge is needed, and mutation tools only after the applicable approval gate.
+
 ## Depth levels
 
 ### L0 — Trivial

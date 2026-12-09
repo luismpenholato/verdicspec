@@ -46,6 +46,8 @@ Canonical skills: `skills/**/SKILL.md`. Canonical agents: `agents/*.md` (mirrore
 - Keep the core technology-agnostic; stack specifics live in `technology-packs/`.
 - Use `.verdicspec/` as the durable artifact root (`docs/artifact-contract.md`).
 - Every implementation needs an explicit verification outcome.
+- Load only the skills, files, and evidence needed for the current change; keep the context envelope small.
+- Route model/tool effort by risk and uncertainty, not by habit: cheap focused checks for L0/L1 and stronger review or delegation for L2/L3.
 - Never claim a command/test/review/deploy was performed unless it was.
 - Do not modernize stack/patterns without an explicit user request.
 - Do not create commits unless explicitly requested.
@@ -58,3 +60,11 @@ Canonical skills: `skills/**/SKILL.md`. Canonical agents: `agents/*.md` (mirrore
 - `technology-packs/` — Node.js, .NET, Python, Java
 - `commands/` — tool-independent command entry points
 - `.verdicspec/` — host-project config and artifacts
+
+## Context and cost contract
+
+- Start with a compact envelope: task, repository rules, relevant files, current diff, and the selected workflow.
+- Do not load every skill, technology pack, historical session, or generated artifact by default.
+- Prefer repository evidence over memory and summarize command output before adding it to the working context.
+- Use a second agent or stronger model only when the change is ambiguous, high-impact, security-sensitive, operational, or benefits from independent review.
+- Keep durable artifacts concise and link to evidence instead of copying logs or source files into specifications.
